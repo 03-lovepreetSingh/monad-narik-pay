@@ -23,8 +23,10 @@ export default function SubscribePage() {
   const [mounted, setMounted] = useState(false);
   const [sub, setSub] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [depositAmount, setDepositAmount] = useState<string>("0");
 
   const { writeContractAsync } = useWriteContract();
+  const isNative = sub?.tokenAddress === "0x0000000000000000000000000000000000000000" || !sub?.tokenAddress;
 
   useEffect(() => {
     setMounted(true);
@@ -34,6 +36,12 @@ export default function SubscribePage() {
         const res = await fetch(`${backendUrl}/api/subscriptions/detail/${authId}`);
         const data = await res.json();
         setSub(data);
+        if (data) {
+           const initial = data.intervalSeconds <= 120 
+            ? (parseFloat(data.amountPerPeriod) * 10).toString() 
+            : data.amountPerPeriod;
+          setDepositAmount(initial);
+        }
       } catch (err) {
         console.error("Failed to fetch sub detail", err);
         setStatus("error");
@@ -99,7 +107,7 @@ export default function SubscribePage() {
           BigInt(sub.intervalSeconds),
           BigInt(expiry)
         ],
-        value: isNative ? amountPerPeriodRaw : undefined, // Initial deposit for native
+        value: isNative ? parseUnits(depositAmount, 18) : undefined,
       });
 
       // 3. Confirm with Backend
@@ -146,7 +154,9 @@ export default function SubscribePage() {
 
         <div className="flex items-baseline gap-2">
           <span className="text-4xl font-extrabold tracking-tight">{sub.amountPerPeriod} MONAD</span>
-          <span className="text-xl text-slate-400 font-medium">/ {Math.round(sub.intervalSeconds / 86400)} days</span>
+          <span className="text-xl text-slate-400 font-medium">
+            / {sub.intervalSeconds < 60 ? `${sub.intervalSeconds}s` : sub.intervalSeconds < 3600 ? `${Math.round(sub.intervalSeconds / 60)}m` : `${Math.round(sub.intervalSeconds / 86400)}d`}
+          </span>
         </div>
       </div>
 
@@ -162,7 +172,7 @@ export default function SubscribePage() {
                 <div className="flex items-center gap-3">
                   <Calendar className="w-5 h-5 text-blue-500" />
                   <div>
-                    <p className="text-sm font-medium">Billed every {Math.round(sub.intervalSeconds / 86400)} days</p>
+                    <p className="text-sm font-medium">Billed every {sub.intervalSeconds < 60 ? `${sub.intervalSeconds} seconds` : sub.intervalSeconds < 3600 ? `${Math.round(sub.intervalSeconds / 60)} minutes` : `${Math.round(sub.intervalSeconds / 86400)} days`}</p>
                     <p className="text-xs text-slate-500">First payment executed by keeper</p>
                   </div>
                 </div>
@@ -174,6 +184,28 @@ export default function SubscribePage() {
                   </div>
                 </div>
               </div>
+
+              {isNative && (
+                <div className="bg-blue-600/5 border border-blue-500/20 rounded-2xl p-5 space-y-3">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-400 font-medium">Initial Vault Deposit</span>
+                    <span className="text-blue-400 font-bold uppercase text-[10px] tracking-widest bg-blue-500/10 px-2 py-0.5 rounded">Native MON</span>
+                  </div>
+                  <div className="relative">
+                    <input 
+                      type="number" 
+                      value={depositAmount}
+                      onChange={(e) => setDepositAmount(e.target.value)}
+                      className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-blue-500/50 transition-colors"
+                      step="0.01"
+                    />
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold uppercase">MON</div>
+                  </div>
+                  <p className="text-[10px] text-slate-500 text-center italic">
+                    This deposit funds your vault. Recurring payments are pulled from here.
+                  </p>
+                </div>
+              )}
 
               {!isConnected ? (
                 <div className="flex justify-center py-4">

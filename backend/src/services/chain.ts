@@ -15,6 +15,8 @@ const GATEWAY_ABI = [
 
 const MANAGER_ABI = [
     "function executePayment(bytes32 authId)",
+    "function canExecute(bytes32 authId) view returns (bool)",
+    "function authorizations(bytes32 authId) view returns (address payer, address merchant, address token, uint256 amountPerPeriod, uint256 maxTotal, uint256 totalPaid, uint256 intervalSeconds, uint256 lastExecuted, uint256 expiryTimestamp, uint256 nativeBalance, bool active)",
     "event AuthorizationCreated(bytes32 indexed authId, address indexed payer, address indexed merchant, uint256 amount, uint256 interval)",
     "event PaymentExecuted(bytes32 indexed authId, uint256 amount, uint256 timestamp)",
     "event AuthorizationRevoked(bytes32 indexed authId, address payer)"

@@ -86,7 +86,7 @@ export const startEventListener = () => {
                     nextDue.setSeconds(nextDue.getSeconds() + sub.intervalSeconds);
                     await db.update(subscriptions)
                         .set({ 
-                            totalPaid: (parseFloat(sub.totalPaid || "0") + parseFloat(amount.toString())).toString(),
+                            totalPaid: (BigInt(sub.totalPaid || "0") + BigInt(amount.toString())).toString(),
                             nextDue 
                         })
                         .where(eq(subscriptions.id, sub.id));
@@ -102,5 +102,5 @@ export const startEventListener = () => {
         }
     };
 
-    setInterval(poll, 20000); // Poll every 20s
+    setInterval(poll, 30000); // Poll every 30s
 };
