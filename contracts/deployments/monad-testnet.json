@@ -1,0 +1,9 @@
+{
+  "network": "monad-testnet",
+  "paymentGateway": "0x58EF26e66DD0Dcca6F24532aC1F442849e6b66db",
+  "subscriptionManager": "0x70aD4f84298fC4838b71A3DD35eBE24cE46fFa33",
+  "mockUsdc": "0x2B2B8A9E4EBBdf43E9F987eF6190483e5d5d839A",
+  "mockUsdt": "0xD64dE5FDfAB7a96167a18D8D23DdACC7f3D8a911",
+  "treasury": "0x7258a748482680F16c1aFd86117c573CfB931cFe",
+  "timestamp": "2026-03-28T12:37:37.063Z"
+}
